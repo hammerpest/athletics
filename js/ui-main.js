@@ -292,7 +292,7 @@ const ACT={
   changeyear:()=>{A.yearPicked=null;ssSet("aths_year",null);A.job=null;A.menu=false;render()},
   osavedetails:()=>saveCfg({name:document.getElementById("cName").value.trim()||A.cfg.name,date:document.getElementById("cDate").value||A.cfg.date,ageDate:document.getElementById("cAge").value||A.cfg.ageDate,venue:document.getElementById("cVenue").value.trim(),lanes:Math.max(4,Math.min(10,+document.getElementById("cLanes").value||8)),chief:document.getElementById("cChief").value.trim()},"Details saved"),
   opin:el=>{const v=el.dataset.v;const p=document.getElementById("pin-"+v).value.trim();
-    if(!/^\d{4}$/.test(p)){toast("A PIN is 4 digits.");return}
+    if(!/^\d{6}$/.test(p)){toast("A PIN is 6 digits.");return}
     const h=pinHash(p);const P=pins();const clash=PIN_ROLES.find(([k])=>k!==v&&P[k]===h);
     if(clash){toast("That PIN is already used for "+clash[1]+". Pick a different one.");return}
     saveCfg({pins:Object.assign({},A.cfg.pins||{},{[v]:h})},PIN_ROLES.find(x=>x[0]===v)[1]+" PIN changed")},

@@ -1,6 +1,10 @@
 # PROJECT-STATE: CCAS Athletics Carnival App
 
-Date: 13 November 2026, version bv. Replaces 13 November version bu.
+Date: 13 December 2026, version bx. Replaces 13 November version bw.
+
+Changes on 13 December 2026 (version bx): Job PINs are now 6 digits, for every job, the Organiser included (decision 113), built as Aths Opt 2.4 on the local staging branch, committed locally, not pushed, and the SQL is not run on Supabase yet. New test PINs: Track Marshal 111111, Place Judge 222222, Recorder 333333, Time Slips 444444, Announcer 555555, Field Station 666666, Carnival Organiser 999999. The PIN screen shows 6 dots (Jordan approved this visual change). Details and checks in 2.6. Jordan's to-do before it goes live is step 8 in section 7: run the new SQL, push the page in the same sitting, then set new real 6-digit PINs in Setup.
+
+Changes on 13 November 2026 (version bw): Athletics is live on main (decision 112). Aths Opt 2.3 was uploaded to staging through github.com in Jordan's Chrome (this repo still has no push token): 05fb3b8 (css/styles.css) and de34a4a (index.html, PROJECT-STATE version bv); GitHub staging matches the local files. Then pull request 1 (staging to main) was merged on github.com: main is ee24451. Pages deployed: https://onlinecarnivals.au/athletics/ and /athletics/parents/ serve Aths Opt 2.3 with the new outline colour and no console errors; staging links unchanged. The landing page's Athletics buttons point at /athletics/ and /athletics/parents/ again (swimming decision 190, hammerpest.github.io f6dd093, checked live). Main and staging use the same Supabase project, ccas-athletics-staging (made-up data only), as swimming does. Note: the local staging branch has the same files as GitHub staging but different commit hashes (local 5f0e753 and this version); the next session should set the local branches to match GitHub (fetch, then point local staging and main at origin) before building more. Still open: Jordan's look at the new style (once approved, replace baseline/ with the 2.3 shots), and the practice run with staff.
 
 Changes on 13 November 2026 (version bv): Darker dashed lines and outlines, built as Aths Opt 2.3 (decision 111). In the cross country project a fresh-eyes review found the landing look's outline colour (--lt-line) gave only 1.9 to 1 on the light background, under the 3 to 1 needed for control edges. Jordan approved a darker line there (cross country decision 5) and said all three apps should be similar. --lt-line is now rgba(20,32,63,.5) in light (was .3) and rgba(255,255,255,.4) in dark (was .28), in css/styles.css only (parents/parents.css uses the same token). Checks 1 to 3 passed (2.5). Jordan then said to get athletics "nearly ready like swimming" (decision 112): app on main, landing page Athletics buttons back to /athletics/ and /athletics/parents/.
 
@@ -164,7 +168,7 @@ Owner: Jordan (PDHPE Head of Department, Central Coast Adventist School, Erina N
 - How it will be built, and the lessons from the swimming app, are in CLAUDE.md.
 - Made-up data only: the 620 test students ("CCAS XC test students 620.xlsx").
 - No GitHub repo or Supabase project yet.
-- To try it: in Terminal, go to this folder, run python3 -m http.server 8123 --bind 127.0.0.1, then open http://127.0.0.1:8123/index.html?mode=local. Test PINs: Track Marshal 1111, Place Judge 2222, Recorder 3333, Time Slips 4444, Announcer 5555, Field Station 6666, Organiser 9999. Browser tabs act as separate devices.
+- To try it: in Terminal, go to this folder, run python3 -m http.server 8123 --bind 127.0.0.1, then open http://127.0.0.1:8123/index.html?mode=local. Test PINs (6 digits from Aths Opt 2.4): Track Marshal 111111, Place Judge 222222, Recorder 333333, Time Slips 444444, Announcer 555555, Field Station 666666, Organiser 999999. Browser tabs act as separate devices.
 
 ## 1. Project goal
 
@@ -342,6 +346,16 @@ Decision 111. Only the --lt-line token in css/styles.css changes (light, prefers
 - Check 2: built-in browser on the local test page: app and parents page read the new token, no sideways scroll, no console errors. Tests: engine 85 of 85, parents_test pass.
 - Check 3: PASS. Every difference is a line or outline getting darker (light) or lighter (dark); both themes right; nothing too heavy; state colours (selected tabs, Open, GO, STOP, SPLIT, Final, Provisional, record and HRIS badges, house colours) unchanged; no sideways scroll on phone. ENDED, DNS, DQ and foul mark states were covered by the machine check only.
 
+### 2.6 Aths Opt 2.4: 6-digit job PINs (13 December 2026, local commit, not pushed)
+
+Decision 113.
+- Page: the keypad takes 6 digits and shows 6 dots (js/ui-shell.js, PIN_LEN); Setup's New PIN boxes and the two "Type the organiser PIN" boxes (Clear practice data, Start a new carnival) take 6 (maxlength 6); Setup refuses anything but 6 digits with "A PIN is 6 digits." (js/ui-main.js). The test PINs are each old digit 6 times (1111 is now 111111, 9999 is now 999999). index.html comment Aths Opt 2.4.
+- Server (supabase/01-setup.sql, safe to run again): a new database starts on the 6-digit test PIN hashes (made with the page's own pinHash). For a database made before 2.4, a new step moves every job whose test_hash is still an old 4-digit test hash to the new 6-digit test hash (both hash and test_hash). This resets any PIN changed earlier, on purpose: a 4-digit PIN can no longer be typed. Then config/main is saved again, only if its "set" marks differ from private.pins, so the trigger works them out and Setup does not show a reset PIN as Changed. A second run changes nothing.
+- Docs and tests: supabase/SETUP.md (new test PINs, and a short "Moving to 6-digit PINs" part), CLAUDE.md (PINs line), every test that types a PIN, tests/supabase_live.py hashes. tests/shots.py can block the Google web font (ATHS_NOFONTS=1) for a clean compare. This project has no helper that saves real staging PINs on the Mac, so there was none to change. The design canvas source (design/make_boards.py, board A1.1) still draws 4 dots; it is the approved board, left as it was.
+- Tests: engine 85 of 85; errclass pass; sql_test 120 checks, 0 failed (new: the old 4-digit test PINs are refused; an older database with 4-digit test PINs and a changed PIN moves to the 6-digit test PINs, a PIN already changed on 6 digits is kept, the Changed marks are put right, and a second run changes nothing, config updated_at included; a new database starts on the 6-digit PINs); flow 120 pass (new: 6 dots, 4 digits and Start does nothing, no more than 6 digits, Setup refuses 4 digits and takes 6, the new PIN signs in and the old one does not); flow_field 67, addrunner 17, multiage 14, slips_mode 19, queue 6, parents 22, phone_mt pass. tests/supabase_live.py was not run (it uses the Supabase project, which is still on 4-digit PINs until the SQL runs).
+- Check 1 (pixel compare): tests/shots.py on the commit before (8cf414e) and on 2.4, one set at a time, web font blocked in both runs (ATHS_NOFONTS=1); 1,054 screens compared, no screen changed size, no page errors. Changed on purpose: home-pin and home-wrongpin (6 dots instead of 4; 8 shots each) and org-details (the Job PINs table reads "Test PIN 111111" and so on, so the chip and the New PIN column sit a little further right; 8 shots; on a phone that table already scrolled inside its box, as before, and the page stays 390 px wide). Not real changes: org-jobmenu, org-parents and org-parents-on (the parents link shows the test server's folder name, which differed between the two runs) and 1 to 32 pixels of edge smoothing on a few field, multitimer, parents-house and recorder shots. Every one of these was looked at.
+- Walk-through (Playwright, test mode, MacBook 1512 and phone 390, light and dark): each job signs in with its new test PIN and opens its job; 999999 opens the organiser; in Setup a 4-digit PIN is refused ("A PIN is 6 digits.") and a 6-digit one is saved and signs in; 6 dots fit (188 px wide), no sideways scroll, no console errors or warnings.
+
 ## 3. Decisions
 
 1. (4 November 2026) Date: about 19 June 2027 (exact day to confirm, question 12). Venue: Mingara Athletics Track, 8 lanes.
@@ -452,6 +466,8 @@ Decision 111. Only the --lt-line token in css/styles.css changes (light, prefers
 111. (13 November 2026, cross country decision 5) Jordan approved darker dashed lines and outlines (--lt-line rgba(20,32,63,.5) light, rgba(255,255,255,.4) dark) and said all three carnival apps should be similar. Built as Aths Opt 2.3.
 112. (13 November 2026) Jordan said "lest get athlewtics to nearly ready like swimming,. then get cross country to the same level as the others. Go": the app goes on main as well as staging, and the landing page Athletics buttons open /athletics/ and /athletics/parents/ again (undoes the stop-gap in swimming decision 188).
 
+113. (13 December 2026) Jordan approved 6-digit job PINs for every job, the Carnival Organiser included. The PIN screen shows 6 dots instead of 4 (approved visual change). This replaces the 4-digit PINs used since Aths Opt 1.0 and reverses any earlier choice to keep 4 digits. New test PINs: each old digit 6 times (111111, 222222, 333333, 444444, 555555, 666666, 999999). Running the new SQL resets every PIN to its 6-digit test PIN; Jordan then sets new real PINs in Setup. Built as Aths Opt 2.4.
+
 ## 4. Rules and constraints
 
 See CLAUDE.md: writing rules, the look, the three checks, privacy, devices.
@@ -505,6 +521,12 @@ Ask now: 66.
 6b. NOW: Jordan looks at Aths Opt 1.2 and 1.3 (one local build). Once Jordan approves it, save the screenshots to baseline/.
 6b. Jordan answers 43 to 47 and edits docs/high-jump-flow.md and its sheet wording. Then the same flow is written for long jump, shot put and discus, and the changes are drawn as boards before they are built.
 7. Jordan makes the GitHub repo and the Supabase project (Sydney) from click-by-click steps. Aths Opt 1.4 (the Supabase store) goes live on staging with made-up data.
+
+8. NOW (Jordan, before Aths Opt 2.4 goes live; do a to c in one sitting):
+   a. Supabase, project ccas-athletics-staging: SQL Editor, + New query, paste all of the new supabase/01-setup.sql, press Run. Every job moves to its 6-digit test PIN, and any PIN you changed before is reset.
+   b. Push Aths Opt 2.4 to staging, then (when you say so) main. Until the page is pushed, the live site's 4-digit keypad cannot sign in at all after step a, so do a and b together.
+   c. Sign in with 999999, open the organiser's section 1 and set new real 6-digit PINs for every job.
+   Before b: set the local branches to match GitHub (see version bw), as this commit sits on the local staging branch.
 
 ## 8. Files and links
 

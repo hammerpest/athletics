@@ -16,6 +16,10 @@ async def run(pw,dev,theme):
     b=await pw.chromium.launch()
     ctx=await b.new_context(viewport={"width":w,"height":h},color_scheme=theme,locale="en-AU",timezone_id="Australia/Sydney",has_touch=phone)
     await ctx.add_init_script(SEED)
+    # Aths Opt 2.4: ATHS_NOFONTS=1 blocks the Google web font (it renders differently run to run), for a clean compare
+    if os.environ.get("ATHS_NOFONTS"):
+        async def _nofont(r): await r.abort()
+        await ctx.route("https://fonts.googleapis.com/**",_nofont); await ctx.route("https://fonts.gstatic.com/**",_nofont)
     pages=[]
     async def page(pin=None):
         p=await ctx.new_page(); pages.append(p)
@@ -50,9 +54,9 @@ async def run(pw,dev,theme):
     # ---- home ----
     O=await page()
     await shot(O,"home-pin")
-    await dopin(O,"0000"); await shot(O,"home-wrongpin")
+    await dopin(O,"000000"); await shot(O,"home-wrongpin")
     # Aths Opt 2.2: on a Mac-like browser the job lanes slide in and the names scramble; wait for them to settle, pointer off the lanes
-    await dopin(O,"9999"); await O.mouse.move(1,1); await O.wait_for_timeout(1800); await shot(O,"home-orgtiles")
+    await dopin(O,"999999"); await O.mouse.move(1,1); await O.wait_for_timeout(1800); await shot(O,"home-orgtiles")
     await O.click('.tile[data-job=organiser]')
     await O.click('[data-act=osec][data-v=students]'); await O.click('[data-act=oload]'); await O.click('[data-act=otest]'); await shot(O,"org-students-preview")
     await O.click('[data-act=oimport]'); await O.wait_for_timeout(200)
@@ -74,7 +78,7 @@ async def run(pw,dev,theme):
     await O.evaluate(f"document.getElementById('rcPaste').value='{RECS}'")
     await O.click('[data-act=orecpaste]'); await O.wait_for_timeout(150); await shot(O,"org-records-loaded")
     # ---- marshal ----
-    M=await page("1111"); await shot(M,"marshal-start")
+    M=await page("111111"); await shot(M,"marshal-start")
     await M.click('[data-act=mgo]'); await shot(M,"marshal-notready"); await M.click('[data-act=closemodal]')
     await M.click('[data-act=mpick][data-v="100"]'); await M.click('[data-act=mpick][data-v=M]'); await M.click('[data-act=mpick][data-f=g][data-v="18"]'); await shot(M,"marshal-ready")
     await M.click('[data-act=mgo]'); await shot(M,"marshal-lanes-listopen")
@@ -99,7 +103,7 @@ async def run(pw,dev,theme):
     await M.click('[data-act=mpick][data-f=k][data-v="800"]'); await M.click('[data-act=mpick][data-v=F]'); await M.click('[data-act=mpick][data-f=gs][data-v="15"]'); await M.click('[data-act=mpick][data-f=gs][data-v="16"]'); await shot(M,"marshal-800-ready")
     await M.click('[data-act=mgo]'); await M.wait_for_timeout(200); await shot(M,"marshal-800-sent")
     # ---- place judge ----
-    J=await page("2222")
+    J=await page("222222")
     for l in [5,4,1,2]: await J.click(f'[data-act=jtap][data-l="{l}"]'); await J.wait_for_timeout(60)
     await shot(J,"judge-race1-placed")
     await J.click('[data-act=jundo]'); await J.wait_for_timeout(60); await shot(J,"judge-undo")
@@ -109,7 +113,7 @@ async def run(pw,dev,theme):
     await J.click('[data-act=jnext]'); await shot(J,"judge-confirm"); await J.click('[data-act=jconfirm]'); await J.wait_for_timeout(150)
     await J.click('[data-act=jtap][data-l="4"]'); await J.click('[data-act=jtap][data-l="1"]'); await J.click('[data-act=jtap][data-l="5"]'); await J.wait_for_timeout(60); await shot(J,"judge-relay")
     # ---- time slips ----
-    S=await page("4444"); await shot(S,"slips-ready")
+    S=await page("444444"); await shot(S,"slips-ready")
     # Aths Opt 1.9: the Take photo or Multi switch, with Multi chosen on a normal race that has lanes (A1.5)
     await S.click('[data-act=smode][data-v=multi]'); await S.wait_for_timeout(200); await shot(S,"slips-multi-on-normal-race")
     await S.click('[data-act=smode][data-v=photo]'); await S.wait_for_timeout(150)
@@ -150,7 +154,7 @@ async def run(pw,dev,theme):
         await S.evaluate("mtDraftDrop()"); await S.wait_for_timeout(100)
     await tick()
     # ---- recorder ----
-    R=await page("3333"); await R.wait_for_timeout(200); await shot(R,"recorder-track")
+    R=await page("333333"); await R.wait_for_timeout(200); await shot(R,"recorder-track")
     await R.click('[data-act=rgoto]'); await shot(R,"recorder-gorace"); await R.click('[data-act=pickrace][data-race="1"]'); await R.wait_for_timeout(150)
     await R.fill('#t-1-3','7512'); await R.press('#t-1-3','Enter'); await R.wait_for_timeout(150); await shot(R,"recorder-over60")
     await R.fill('#t-1-3','1250'); await R.press('#t-1-3','Enter'); await R.wait_for_timeout(200); await shot(R,"recorder-pink")
@@ -163,7 +167,7 @@ async def run(pw,dev,theme):
     await R.click('[data-act=rcancel]'); await shot(R,"recorder-cancel"); await R.click('[data-act=closemodal]')
     await R.click('[data-act=rtabrec][data-v=field]'); await shot(R,"recorder-field-empty")
     # ---- field station ----
-    F=await page("6666"); await shot(F,"field-pick")
+    F=await page("666666"); await shot(F,"field-pick")
     await F.click('[data-act=fstation][data-v=LJ1]'); await shot(F,"field-day")
     await F.click('[data-act=fstation][data-v=SP]'); await shot(F,"field-day-sp")
     await F.click('[data-act=fstation][data-v=LJ1]')
@@ -299,16 +303,16 @@ async def run(pw,dev,theme):
     await R.click('[data-act=rtabrec][data-v=field]'); await R.wait_for_timeout(200)
     await R.click('[data-act=rfgroup][data-v="LJ|M|17"]'); await R.wait_for_timeout(150); await shot(R,"recorder-field")
     await R.click('[data-act=rovr]'); await shot(R,"recorder-field-pin")
-    await R.fill('#opPin','9999'); await R.click('[data-act=oorgpinok]'); await R.wait_for_timeout(150); await shot(R,"recorder-field-override")
+    await R.fill('#opPin','999999'); await R.click('[data-act=oorgpinok]'); await R.wait_for_timeout(150); await shot(R,"recorder-field-override")
     await R.fill('#mk-3-0','530'); await R.press('#mk-3-0','Enter'); await R.wait_for_timeout(200); await R.click('[data-act=rovr]'); await R.wait_for_timeout(150)
     await R.click('[data-act=rfgroup][data-v="HJ|F|18"]'); await R.wait_for_timeout(150); await shot(R,"recorder-field-high")
     await R.click('[data-act=rfgroup][data-v="SP|M|17"]'); await R.wait_for_timeout(150); await shot(R,"recorder-field-throw")
     # A1.31 (Aths Opt 1.7): the Recorder's override for a throws group
-    await R.click('[data-act=rovr]'); await R.fill('#opPin','9999'); await R.click('[data-act=oorgpinok]'); await R.wait_for_timeout(200); await shot(R,"recorder-field-throws-override")
+    await R.click('[data-act=rovr]'); await R.fill('#opPin','999999'); await R.click('[data-act=oorgpinok]'); await R.wait_for_timeout(200); await shot(R,"recorder-field-throws-override")
     await R.click('[data-act=rovr]'); await R.wait_for_timeout(150)
     # ---- announcer, results, houses ----
     await M.click('[data-act=mpick][data-f=k][data-v="200"]'); await M.wait_for_timeout(100)
-    A=await page("5555"); await A.wait_for_timeout(250); await shot(A,"announcer")
+    A=await page("555555"); await A.wait_for_timeout(250); await shot(A,"announcer")
     n=await A.locator('[data-act=aread]:not([disabled])').count()
     if n: await A.click('[data-act=aread]'); await A.wait_for_timeout(150); await shot(A,"announcer-next")
     await A.click('[data-act=goto][data-job=results]') if not phone else await A.click('.pbar [data-job=results]')
@@ -341,7 +345,7 @@ async def run(pw,dev,theme):
     await O.click('[data-act=osec][data-v=export]'); await shot(O,"org-export-after")
     await O.click('[data-act=osec][data-v=lock]')
     await O.click('[data-act=oclear]'); await shot(O,"org-clear-ask"); await O.click('[data-act=closemodal]')
-    await O.click('[data-act=onew]'); await O.fill('#ncPin','9999'); await O.click('[data-act=onew1]'); await shot(O,"org-newcarnival-records")
+    await O.click('[data-act=onew]'); await O.fill('#ncPin','999999'); await O.click('[data-act=onew1]'); await shot(O,"org-newcarnival-records")
     await O.click('[data-act=onew2][data-v=yes]'); await O.wait_for_timeout(1500); await shot(O,"org-newcarnival-done")
     await O.click('[data-act=changeyear]'); await O.wait_for_timeout(300); await shot(O,"home-yearpick-2years")
     await O.click('[data-act=year][data-v="2027"]'); await O.wait_for_timeout(400)

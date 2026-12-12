@@ -16,14 +16,14 @@ async def main():
             await p.goto(URL); await p.wait_for_function("typeof A!=='undefined'&&!!A.store"); await p.wait_for_timeout(200)
             for k in pin: await p.click(f'.keypad [data-k="{k}"]')
             await p.click('[data-act=pinstart]'); await p.wait_for_timeout(250); return p
-        O = await app("9999", 1512, 982)
+        O = await app("999999", 1512, 982)
         await O.click('.tile[data-job=organiser]'); await O.click('[data-act=osec][data-v=students]'); await O.click('[data-act=oload]'); await O.click('[data-act=otest]'); await O.click('[data-act=oimport]'); await O.wait_for_timeout(800)
         # race 1: a normal 100 m with three runners in lanes 3, 5 and 6; race 2: an 800 m sent by the marshal (no lanes)
         await O.evaluate("""(async()=>{const s=A.roster.M.filter(x=>x.g==='17');window.__ids=[s[0].id,s[1].id,s[2].id];
           await A.store.set('heats/r0001',{race:1,k:'100',x:'M',g:'17',heat:1,lanes:{3:s[0].id,5:s[1].id,6:s[2].id},at:Date.now()});
           await A.store.set('heats/r0002',{race:2,k:'800',x:'M',g:'17',heat:1,multi:true,lanes:{},at:Date.now()});
           await A.store.set('counter/race',{next:3,at:Date.now()})})()"""); await O.wait_for_timeout(500)
-        S = await app("4444")
+        S = await app("444444")
         ok("the switch is always shown: Take photo and Multi", await S.locator('[data-act=smode]').count() == 2)
         ok("a normal race opens on Take photo, with the camera", await S.locator('[data-act=smode][data-v=photo]').get_attribute('aria-pressed') == 'true' and await S.locator('label.cam').count() == 1)
         await S.click('[data-act=smode][data-v=multi]'); await S.wait_for_timeout(250)

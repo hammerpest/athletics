@@ -25,8 +25,9 @@ function jsonGet(k){try{return JSON.parse(sessionStorage.getItem(k)||"{}")||{}}c
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function rid(n){return "r"+String(n).padStart(4,"0")}
 function pinHash(p){let h=2166136261;const s="ccas-aths:"+p;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
-/* One PIN per job. The organiser PIN opens every job. Test PINs only; real ones are set on the server at Aths Opt 1.2 */
-const PIN_ROLES=[["marshal","Track Marshal","1111"],["judge","Place Judge","2222"],["recorder","Recorder","3333"],["slips","Time Slips","4444"],["announcer","Announcer","5555"],["field","Field Station","6666"],["org","Carnival Organiser","9999"]];
+/* One PIN per job, 6 digits (Aths Opt 2.4, decision 113). The organiser PIN opens every job. Test PINs only; real ones are set in Setup and kept on the server */
+const PIN_ROLES=[["marshal","Track Marshal","111111"],["judge","Place Judge","222222"],["recorder","Recorder","333333"],["slips","Time Slips","444444"],["announcer","Announcer","555555"],["field","Field Station","666666"],["org","Carnival Organiser","999999"]];
+const PIN_LEN=6;
 const DEFAULT_PINS=Object.fromEntries(PIN_ROLES.map(([k,,p])=>[k,pinHash(p)]));
 function pins(){const c=A.cfg.pins||{};return Object.fromEntries(PIN_ROLES.map(([k])=>[k,c[k]||DEFAULT_PINS[k]]))}
 function canOpen(k){if(A.role==="org")return true;if(!A.role)return false;if(k===A.role)return true;return A.role==="announcer"&&(k==="results"||k==="houses")}
@@ -201,7 +202,7 @@ function renderHome(){
   if(!A.role){A.tilesSeen=false;
     const keys=["1","2","3","4","5","6","7","8","9","Clear","0","Back"];
     return `<div class="home"><h1>Athletics <span class="y">Carnival</span></h1><p class="muted" style="margin:0">Enter your PIN.</p>
-      <div class="dots" aria-label="PIN digits typed">${[0,1,2,3].map(i=>`<i class="${A.pin.length>i?"on":""}"></i>`).join("")}</div>
+      <div class="dots" aria-label="PIN digits typed">${Array.from({length:PIN_LEN},(_,i)=>i).map(i=>`<i class="${A.pin.length>i?"on":""}"></i>`).join("")}</div>
       <div class="keypad">${keys.map(l=>`<button type="button" data-act="key" data-k="${l}" aria-label="${/^[0-9]$/.test(l)?"Digit "+l:l}">${l}</button>`).join("")}</div>
       ${A.pinErr?`<div class="msg bad" role="alert">That PIN is not right. Try again.</div>`:""}
       <button type="button" class="btn primary big" style="width:276px" data-act="pinstart">Start</button>
@@ -246,11 +247,11 @@ async function enterYear(y){
 function pressKey(k){
   if(k==="Clear"){A.pin="";A.pinErr=false}
   else if(k==="Back"){A.pin=A.pin.slice(0,-1)}
-  else if(A.pin.length<4){A.pin+=k;A.pinErr=false}
+  else if(A.pin.length<PIN_LEN){A.pin+=k;A.pinErr=false}
   render();
 }
 function pinStart(){
-  if(A.pin.length<4)return;
+  if(A.pin.length<PIN_LEN)return;
   /* Supabase: the server checks the PIN and gives this device its job */
   if(A.store&&A.store.claimRole){
     const h=pinHash(A.pin);A.pin="";render();

@@ -12,7 +12,8 @@ ROOT = os.path.join(HERE, "..")
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8126/index.html"
 cfg = open(os.path.join(ROOT, "js", "config.js")).read()
 SB = re.search(r'url:"([^"]+)"', cfg).group(1); KEY = re.search(r'key:"([^"]+)"', cfg).group(1)
-HASH = {"marshal": "561d75f0", "judge": "e573e56c", "recorder": "c2769690", "slips": "29e1344", "announcer": "a423a790", "field": "e257c26c", "org": "cfaf6170"}
+# Aths Opt 2.4: the 6-digit test PINs (111111 ... 999999), hashed as the page does
+HASH = {"marshal": "fcb55dc6", "judge": "e49390d8", "recorder": "b6b3919e", "slips": "42f9786c", "announcer": "e8ce113e", "field": "73517848", "org": "42dd8996"}
 TABLES = ["extras", "heats", "times", "finish", "slips", "field", "records", "counter", "years", "archive", "roster", "config"]
 fails = []
 def check(ok, name):
@@ -142,17 +143,17 @@ async def main():
             await p.click('[data-act=pinstart]'); await asyncio.sleep(1.5)
         oc, O = await page(1512, 982)
         check(await O.evaluate("A.store.mode") == "supabase", "the page uses Supabase (not test mode)")
-        await login(O, "9999")
+        await login(O, "999999")
         check(await O.evaluate("A.role") == "org", "organiser signs in with the PIN, checked on the server")
         await O.click('.tile[data-job=organiser]'); await O.click('[data-act=osec][data-v=students]'); await O.click('[data-act=oload]'); await O.click('[data-act=otest]'); await O.click('[data-act=oimport]')
         check(await wait_for(lambda: O.evaluate("A.roster.F.length+A.roster.M.length===620"), 25), "620 test students imported")
         fc, F = await page(1180, 820)
-        await login(F, "6666")
+        await login(F, "666666")
         check(await F.evaluate("A.role") == "field", "Field Station signs in")
         check(await wait_for(lambda: F.evaluate("A.roster.F.length+A.roster.M.length===620"), 25), "the Field Station sees the students live")
         # wrong PIN on a third device
         wc, W = await page(390, 844)
-        await login(W, "0000")
+        await login(W, "000000")
         wp = [await W.evaluate("A.role"), await W.evaluate("A.pinErr")]
         check(wp[0] is None and bool(wp[1]), "a wrong PIN is refused on the page " + str(wp))
         # a field group opens, a mark is saved on one device and appears on the other

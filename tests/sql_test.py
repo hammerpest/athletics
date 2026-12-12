@@ -33,7 +33,10 @@ do $$ begin
   if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then create publication supabase_realtime; end if;
 end $$;
 """
-HASH = {"marshal": "561d75f0", "judge": "e573e56c", "recorder": "c2769690", "slips": "29e1344", "announcer": "a423a790", "field": "e257c26c", "org": "cfaf6170"}
+# Aths Opt 2.4: 6-digit test PINs (111111, 222222, ... 999999), hashed as the page does (pinHash in js/ui-shell.js)
+HASH = {"marshal": "fcb55dc6", "judge": "e49390d8", "recorder": "b6b3919e", "slips": "42f9786c", "announcer": "e8ce113e", "field": "73517848", "org": "42dd8996"}
+# the old 4-digit test PINs (1111, 2222, ... 9999), for the move to 6 digits
+OLD4 = {"marshal": "561d75f0", "judge": "e573e56c", "recorder": "c2769690", "slips": "29e1344", "announcer": "a423a790", "field": "e257c26c", "org": "cfaf6170"}
 fails = []
 def check(ok, name):
     print(("ok  " if ok else "FAIL"), name); ok or fails.append(name)
@@ -74,6 +77,7 @@ check(not x.ok("select * from private.pins"), "page cannot read the PIN table")
 
 # all seven test PINs give the right job
 for role in HASH: check(Dev().pin(role) == role, "test PIN gives " + role)
+for role in OLD4: check(Dev().q("select claim_role(%s)", (OLD4[role],))[0][0] is None, "old 4-digit test PIN refused: " + role)
 
 # marshal
 m = Dev(); m.pin("marshal")
@@ -168,7 +172,7 @@ check("field" in [r_[0] for r_ in admin.execute("select tablename from pg_public
 # organiser: PINs, lock, years
 o = Dev(); check(o.pin("org") == "org", "organiser PIN")
 check(o.ok("insert into config values ('main', %s) on conflict (id) do update set doc = excluded.doc",
-           ('{"name":"Test","pins":{"marshal":"aaaa1111","judge":"e573e56c"}}',)), "organiser changes the Marshal PIN")
+           ('{"name":"Test","pins":{"marshal":"aaaa1111","judge":"%s"}}' % HASH["judge"],)), "organiser changes the Marshal PIN")
 cfg = o.q("select doc from config where id='main'")[0][0]
 check(cfg["pins"] == {"marshal": "set"}, "config keeps only 'set', never the hash")
 check(Dev().pin("marshal") is None, "old Marshal PIN no longer works")
@@ -261,6 +265,32 @@ check(all(x["f"] == "Student" and x["s"] == "" for x in d3["students"]) and "Xav
 admin.execute("update config set doc = doc || '{\"parents\": false}' where id = 'main'")
 check(pr() == {"off": True}, "parents: turned off again, nothing is given")
 
+# Aths Opt 2.4: an older database on the 4-digit test PINs moves to the 6-digit ones, and a second run changes nothing
+admin.execute("create database mig")
+mig = psycopg.connect(psycopg.conninfo.make_conninfo(URI, dbname="mig"), autocommit=True)
+mig.execute(STUBS); mig.execute(setup)
+for k in OLD4: mig.execute("update private.pins set hash = %s, test_hash = %s where role = %s", (OLD4[k], OLD4[k], k))
+mig.execute("insert into config values ('main', %s)", ('{"name":"Old","pins":{"marshal":"bbbb2222"}}',))  # Marshal changed to a 4-digit real PIN
+mig.execute("update private.pins set hash = 'cccc3333', test_hash = %s where role = 'field'", (HASH["field"],))  # Field already on 6 digits, then changed
+mig.execute("update config set doc = doc where id = 'main'")
+check(mig.execute("select doc->'pins' from config where id='main'").fetchone()[0] == {"marshal": "set", "field": "set"}, "migration: the old database shows two changed PINs")
+mig.execute(setup)
+rows_ = dict((r_[0], (r_[1], r_[2])) for r_ in mig.execute("select role, hash, test_hash from private.pins").fetchall())
+check(all(rows_[k] == (HASH[k], HASH[k]) for k in HASH if k != "field"), "migration: every job on an old 4-digit test PIN moves to its 6-digit test PIN")
+check(rows_["marshal"] == (HASH["marshal"], HASH["marshal"]), "migration: a PIN changed in the 4-digit days is reset to the 6-digit test PIN")
+check(rows_["field"] == ("cccc3333", HASH["field"]), "migration: a PIN already changed on 6 digits is kept")
+check(mig.execute("select doc->'pins' from config where id='main'").fetchone()[0] == {"field": "set"}, "migration: config 'set' marks match (the reset Marshal PIN is no longer Changed)")
+check(mig.execute("select doc->>'name' from config where id='main'").fetchone()[0] == "Old", "migration: the rest of config is kept")
+before_ = (mig.execute("select role, hash, test_hash from private.pins order by role").fetchall(), mig.execute("select doc, updated_at from config order by id").fetchall())
+mig.execute(setup)
+after_ = (mig.execute("select role, hash, test_hash from private.pins order by role").fetchall(), mig.execute("select doc, updated_at from config order by id").fetchall())
+check(before_ == after_, "migration: a second run changes nothing (PINs, config and its updated_at)")
+mig.execute("create database fresh2")
+fr = psycopg.connect(psycopg.conninfo.make_conninfo(URI, dbname="fresh2"), autocommit=True)
+fr.execute(STUBS); fr.execute(setup)
+check(dict((r_[0], r_[1]) for r_ in fr.execute("select role, hash from private.pins where hash = test_hash").fetchall()) == HASH, "a new database starts on the 6-digit test PINs")
+check(fr.execute("select count(*) from config").fetchone()[0] == 0, "a new database: the migration makes no config row")
+fr.close(); mig.close()
 print("\n%d failed" % len(fails))
 for n in fails: print("  FAIL", n)
 sys.exit(1 if fails else 0)

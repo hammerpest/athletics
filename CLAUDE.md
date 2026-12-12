@@ -57,7 +57,7 @@ All three must pass, in order. A failure goes back to the build, never to Jordan
 - Plain HTML, CSS and JavaScript. No build step and no framework.
 - **Store:** Supabase, Sydney region (ap-southeast-2), with a swappable storage layer. Test mode is `?mode=local`: one device only, browser tabs act as separate devices, no Supabase.
 - **Hosting:** GitHub Pages, with `main` at the site root and `staging` at `/staging/`. Files are version-stamped on deploy so phones get the new version.
-- **PINs:** one PIN per job, checked on the server. Security comes from row-level security, and only the public anon key goes in the page.
+- **PINs:** one PIN per job, 6 digits (decision 113), checked on the server. Test PINs: Track Marshal 111111, Place Judge 222222, Recorder 333333, Time Slips 444444, Announcer 555555, Field Station 666666, Carnival Organiser 999999. Security comes from row-level security, and only the public anon key goes in the page.
 - Every job works on any device, all linked live.
 - **Server rules:**
   - Keep all SQL in `supabase/01-setup.sql`, safe to run again.

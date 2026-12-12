@@ -16,7 +16,7 @@ async def main():
             await p.goto(URL); await p.wait_for_function("typeof A!=='undefined'&&!!A.store"); await p.wait_for_timeout(200)
             for k in pin: await p.click(f'.keypad [data-k="{k}"]')
             await p.click('[data-act=pinstart]'); await p.wait_for_timeout(250); return p
-        O = await app("9999", 1512, 982)
+        O = await app("999999", 1512, 982)
         await O.click('.tile[data-job=organiser]'); await O.click('[data-act=osec][data-v=students]'); await O.click('[data-act=oload]'); await O.click('[data-act=otest]'); await O.click('[data-act=oimport]'); await O.wait_for_timeout(800)
         await O.evaluate("""(async()=>{const s=A.roster.M.filter(x=>x.g==='17');window.__ids=s.slice(0,10).map(x=>x.id);
           await A.store.set('heats/r0001',{race:1,k:'100',x:'M',g:'17',heat:1,lanes:{3:s[0].id,5:s[1].id,6:s[2].id},at:Date.now()});
@@ -25,7 +25,7 @@ async def main():
           await A.store.set('heats/r0003',{race:3,k:'R',x:'F',g:'J',heat:1,lanes:{2:'T-B',4:'T-J',6:'T-N'},at:Date.now()});
           await A.store.set('heats/r0004',{race:4,k:'800',x:'M',g:'17',gs:['17'],heat:1,multi:true,lanes:{1:s[0].id,2:s[1].id,3:s[2].id},at:Date.now()});
           await A.store.set('counter/race',{next:5,at:Date.now()})})()"""); await O.wait_for_timeout(500)
-        S = await app("4444")
+        S = await app("444444")
         # ---- race 1: a 100 m with three runners, timed on Multi, a fourth ran
         await S.click('[data-act=smode][data-v=multi]'); await S.wait_for_timeout(300)
         ok("Add a runner who ran shows at Ready on a lane race", await S.locator('[data-act=mtaddopen]').count() == 1)

@@ -45,7 +45,7 @@ OSEC.details=()=>{const c=A.cfg;
     <label>Chief Official<input id="cChief" value="${esc(c.chief||"")}"></label>
   </div><div><button type="button" class="btn primary" data-act="osavedetails">Save details</button></div>
   <h3>Job PINs</h3><div class="row"><span class="chip">One PIN per job</span><span class="muted">Checked on the server. The organiser PIN opens this screen.</span></div>
-  <div class="tablewrap"><table><thead><tr><th>Job</th><th>PIN now</th><th>New PIN</th></tr></thead><tbody>${PIN_ROLES.map(([k,n,d])=>{const changed=c.pins&&c.pins[k]&&c.pins[k]!==DEFAULT_PINS[k];return `<tr><td><b>${esc(n)}</b></td><td>${changed?`<span class="chip final">Changed</span>`:`<span class="chip prov">Test PIN ${d}</span>`}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap"><input id="pin-${k}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="New PIN for ${esc(n)}" style="width:7em"><button type="button" class="btn small" data-act="opin" data-v="${k}">Change</button></span></td></tr>`}).join("")}</tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>Job</th><th>PIN now</th><th>New PIN</th></tr></thead><tbody>${PIN_ROLES.map(([k,n,d])=>{const changed=c.pins&&c.pins[k]&&c.pins[k]!==DEFAULT_PINS[k];return `<tr><td><b>${esc(n)}</b></td><td>${changed?`<span class="chip final">Changed</span>`:`<span class="chip prov">Test PIN ${d}</span>`}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap"><input id="pin-${k}" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="New PIN for ${esc(n)}" style="width:7em"><button type="button" class="btn small" data-act="opin" data-v="${k}">Change</button></span></td></tr>`}).join("")}</tbody></table></div>
   <h3>Next race number</h3>
   <div class="row">${badge(A.counter)}<input id="cNext" inputmode="numeric" autocomplete="off" aria-label="New next race number" style="width:7em"><button type="button" class="btn small" data-act="onext">Set next race number</button><span class="muted" style="font-size:.88rem">Forward only, to match the timing console.</span></div>`};
 OSEC.students=()=>{
@@ -140,13 +140,13 @@ OSEC.lock=()=>`<h2>Lock and new carnival</h2><div class="row"><button type="butt
 MODALS.newCarnival=M=>M.step===1?`<h2>Start a new carnival</h2>
   <div><b>Kept as the ${esc((A.cfg.date||"2027").slice(0,4))} carnival (look only):</b> all ${students().length} students, ${A.heats.length} races and the field results. Open it any time from Change year.</div>
   <div><b>Then the new ${+((A.cfg.date||"2027").slice(0,4))+1} carnival starts empty:</b> no students or races, race number back to 1. Carnival details, PINs, program, field rules, points, limits and records carry over.</div>
-  <label class="stack" style="gap:4px;font-weight:600">Type the organiser PIN<input id="ncPin" inputmode="numeric" maxlength="4" autocomplete="off" style="width:8em"></label>
+  <label class="stack" style="gap:4px;font-weight:600">Type the organiser PIN<input id="ncPin" inputmode="numeric" maxlength="6" autocomplete="off" style="width:8em"></label>
   ${M.err?`<div class="msg bad">${esc(M.err)}</div>`:""}
   <div class="acts"><button type="button" class="btn" data-act="closemodal">&lt; Back</button><button type="button" class="btn redfill" data-act="onew1">Keep this year and continue</button></div>`
  :`<h2>Bring in the updated records?</h2>${M.list.length?`<p style="margin:0">Records broken or equalled this carnival:</p><ul style="margin:0">${M.list.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p style="margin:0">No records were broken or equalled this carnival.</p>`}
   <div class="acts"><button type="button" class="btn" data-act="onew2" data-v="no">No, I will upload a list</button><button type="button" class="btn primary" data-act="onew2" data-v="yes">Yes, bring them in</button></div>`;
 MODALS.orgPin=M=>`<h2>${esc(M.title)}</h2>${M.body}
-  <label class="stack" style="gap:4px;font-weight:600">Type the organiser PIN<input id="opPin" inputmode="numeric" maxlength="4" autocomplete="off" style="width:8em"></label>
+  <label class="stack" style="gap:4px;font-weight:600">Type the organiser PIN<input id="opPin" inputmode="numeric" maxlength="6" autocomplete="off" style="width:8em"></label>
   ${M.err?`<div class="msg bad">${esc(M.err)}</div>`:""}
   <div class="acts"><button type="button" class="btn" data-act="closemodal">&lt; Back</button><button type="button" class="btn redfill" data-act="oorgpinok">${esc(M.ok)}</button></div>`;
 async function orgPinOk(p){
