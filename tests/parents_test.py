@@ -16,7 +16,7 @@ async def main():
             await p.goto(ROOT + "index.html?mode=local"); await p.wait_for_function("typeof A!=='undefined'&&!!A.store"); await p.wait_for_timeout(200)
             for k in pin: await p.click(f'.keypad [data-k="{k}"]')
             await p.click('[data-act=pinstart]'); await p.wait_for_timeout(200); return p
-        O = await app("9999")
+        O = await app("999999")
         await O.click('.tile[data-job=organiser]'); await O.click('[data-act=osec][data-v=students]'); await O.click('[data-act=oload]'); await O.click('[data-act=otest]'); await O.click('[data-act=oimport]'); await O.wait_for_timeout(800)
         # a small result: two boys in the 100 m, checked
         await O.evaluate("""(async()=>{const s=A.roster.M.filter(x=>x.g==='17');const a=s[0],b=s[1];

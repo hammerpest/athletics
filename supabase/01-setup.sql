@@ -1,4 +1,4 @@
--- CCAS Athletics Carnival, Aths Opt 1.6: database setup for Supabase.
+-- CCAS Athletics Carnival, Aths Opt 1.6 (6-digit PINs from Aths Opt 2.4): database setup for Supabase.
 -- Paste the whole file into the Supabase SQL editor and press Run. Safe to run again.
 --
 -- One table per collection. Each row is one document: id, doc (JSON), updated_at.
@@ -30,17 +30,18 @@ alter table private.sessions enable row level security;
 alter table private.pin_tries enable row level security;
 revoke all on all tables in schema private from public, anon, authenticated;
 
--- Test PINs: Track Marshal 1111, Place Judge 2222, Recorder 3333, Time Slips 4444,
--- Announcer 5555, Field Station 6666, Carnival Organiser 9999. Stored as the same hash the page makes.
--- Running this file again keeps any PIN already changed.
+-- Test PINs (6 digits from Aths Opt 2.4): Track Marshal 111111, Place Judge 222222, Recorder 333333,
+-- Time Slips 444444, Announcer 555555, Field Station 666666, Carnival Organiser 999999.
+-- Stored as the same hash the page makes. Running this file again keeps any PIN already changed
+-- (but see "Aths Opt 2.4: 6-digit PINs" below).
 insert into private.pins (role, hash, test_hash) values
-  ('marshal',   '561d75f0', '561d75f0'),
-  ('judge',     'e573e56c', 'e573e56c'),
-  ('recorder',  'c2769690', 'c2769690'),
-  ('slips',     '29e1344',  '29e1344'),
-  ('announcer', 'a423a790', 'a423a790'),
-  ('field',     'e257c26c', 'e257c26c'),
-  ('org',       'cfaf6170', 'cfaf6170')
+  ('marshal',   'fcb55dc6', 'fcb55dc6'),
+  ('judge',     'e49390d8', 'e49390d8'),
+  ('recorder',  'b6b3919e', 'b6b3919e'),
+  ('slips',     '42f9786c', '42f9786c'),
+  ('announcer', 'e8ce113e', 'e8ce113e'),
+  ('field',     '73517848', '73517848'),
+  ('org',       '42dd8996', '42dd8996')
 on conflict (role) do nothing;
 
 -- ---------- document tables ----------
@@ -315,6 +316,30 @@ end $$;
 drop trigger if exists config_pins on public.config;
 create trigger config_pins before insert or update on public.config
   for each row execute function private.config_pins();
+
+-- ---------- Aths Opt 2.4: 6-digit PINs ----------
+-- A PIN is now 6 digits, so a 4-digit PIN can no longer be typed. Any job still on an old 4-digit
+-- test PIN moves to its new 6-digit test PIN. This also resets a PIN that was changed earlier
+-- (both hash and test_hash), on purpose: set new real 6-digit PINs in Setup afterwards.
+-- Rows already on the new test PINs, or changed to a 6-digit PIN in Setup, are left alone.
+update private.pins p set hash = n.new_hash, test_hash = n.new_hash
+from (values
+  ('marshal',   '561d75f0', 'fcb55dc6'),
+  ('judge',     'e573e56c', 'e49390d8'),
+  ('recorder',  'c2769690', 'b6b3919e'),
+  ('slips',     '29e1344',  '42f9786c'),
+  ('announcer', 'a423a790', 'e8ce113e'),
+  ('field',     'e257c26c', '73517848'),
+  ('org',       'cfaf6170', '42dd8996')
+) as n(role, old_hash, new_hash)
+where p.role = n.role and p.test_hash = n.old_hash;
+-- Then the "set" marks in config/main must match private.pins, or Setup shows a reset PIN as Changed.
+-- Saving the row again makes the config_pins trigger work them out. Only when they differ,
+-- so running this file again changes nothing.
+update public.config set doc = doc
+where id = 'main'
+  and coalesce(doc->'pins', '{}'::jsonb) is distinct from
+      (select coalesce(jsonb_object_agg(role, 'set'), '{}'::jsonb) from private.pins where hash <> test_hash);
 
 -- ---------- race numbers ----------
 -- One sequence all day. The row lock makes two marshals pressing at once wait in turn,
